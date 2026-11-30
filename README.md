@@ -10,7 +10,7 @@ release. The app reads the list from
 | File | What | Built with |
 | --- | --- | --- |
 | `<id>.pmtiles` | Vector map tiles (OpenMapTiles schema), zoom 0 to 14 | [Planetiler](https://github.com/onthegomap/planetiler) |
-| `<id>.places.db` | Places to search and show on the map (SQLite, FTS4), and fixed speed cameras | `scripts/places.py` |
+| `<id>.places.db` | Places to search and show on the map (SQLite, FTS4), fixed speed cameras, and lane arrows at junctions | `scripts/places.py`, `scripts/lanes.py` |
 | `*.rd5` | Routing tiles, 5 x 5 degrees, shared between regions | Mirrored from [brouter.de](https://brouter.de/brouter/segments4/) |
 | `manifest.json` | The list the app reads: regions, file addresses, sizes and SHA-256s (an update on the phone skips files it already has) | `scripts/manifest.py` |
 
@@ -32,6 +32,11 @@ businesses from zoom 14.5; Overture's only when it's at least 70% sure; named bu
 zoom 17). The search index stores the words the way the app searches them (lower case, no
 accents) and also finds a place by the mall it's in, its street and suburb, and what it is
 ("pizza", "petrol"). See the top of `scripts/places.py` for the format.
+
+It also has the lane arrows at junctions (table `lane`, `scripts/lanes.py`), for the app's lane
+guidance: OpenStreetMap's `turn:lanes` on each road leading into a junction, where it meets the
+junction and which way it arrives, so the app can show which lanes lead where the route turns.
+Plain `turn:lanes` counts only on one-way roads; two-way roads need `:forward` or `:backward`.
 
 Tests: `python3 -m unittest discover -s tests` (they run before every build).
 

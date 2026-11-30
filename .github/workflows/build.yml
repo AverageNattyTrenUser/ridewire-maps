@@ -3,7 +3,7 @@ name: Build map regions
 # Builds Ridewire's offline regions and publishes them as a release:
 #   <id>.pmtiles     map tiles (OpenMapTiles schema, by Planetiler) from OpenStreetMap
 #   <id>.places.db   places to search and show on the map, and fixed speed cameras (scripts/places.py),
-#                    from OpenStreetMap and Overture Maps
+#                    from OpenStreetMap and Overture Maps; lane arrows at junctions (scripts/lanes.py)
 #   *.rd5            BRouter routing tiles, mirrored from brouter.de
 #   manifest.json    the list the app reads (releases/latest/download/manifest.json)
 # A run can rebuild some regions or only the place lists: the rest is copied from the latest release.
@@ -143,7 +143,11 @@ jobs:
               sleep 60
             done
             python3 scripts/places.py "$id.places.geojsonseq" "dist/$id.places.db" "$id.overture.jsonl"
-            rm -f "$id.osm.pbf" "$id.places.osm.pbf" "$id.places.geojsonseq" "$id.overture.jsonl"
+            # Lane arrows at junctions (turn:lanes on the roads into them), for lane guidance.
+            osmium tags-filter --overwrite "$id.osm.pbf" w/turn:lanes w/turn:lanes:forward w/turn:lanes:backward -o "$id.lanes.osm.pbf"
+            osmium export --overwrite "$id.lanes.osm.pbf" -c scripts/lanes-export.json -f geojsonseq -o "$id.lanes.geojsonseq"
+            python3 scripts/lanes.py "$id.lanes.geojsonseq" "dist/$id.places.db"
+            rm -f "$id.osm.pbf" "$id.places.osm.pbf" "$id.places.geojsonseq" "$id.overture.jsonl" "$id.lanes.osm.pbf" "$id.lanes.geojsonseq"
             ls -la dist/
             echo "::endgroup::"
           done < regions.txt

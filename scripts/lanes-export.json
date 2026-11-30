@@ -1,0 +1,9 @@
+{
+    "attributes": {
+        "type": false,
+        "id": false
+    },
+    "linear_tags": true,
+    "area_tags": false,
+    "include_tags": ["highway", "oneway", "junction", "turn:lanes", "turn:lanes:forward", "turn:lanes:backward"]
+}
