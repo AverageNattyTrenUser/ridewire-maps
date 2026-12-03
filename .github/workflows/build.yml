@@ -88,7 +88,10 @@ jobs:
           sudo apt-get install -y -q osmium-tool
           pip install -q duckdb==2.0.1
           if [ "$TILES" != "false" ]; then
-            curl -sSfL -o planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
+            # A set version, not "latest": 0.11 and later need Java 25 (the 3 December 2026 run
+            # failed on it). To move on, change both this and java-version above, and check the
+            # app still draws the new tiles.
+            curl -sSfL -o planetiler.jar https://github.com/onthegomap/planetiler/releases/download/v0.10.2/planetiler.jar
           fi
 
       # Water polygons, Natural Earth and lake centrelines: big, and the same for every region.
